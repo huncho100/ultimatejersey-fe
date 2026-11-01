@@ -29,10 +29,10 @@ const product: Product = {
 
 describe("product photographs", () => {
   it.each([
-    ["Chelsea Home Jersey", "/images/products/football/chelsea-home.webp"],
+    ["Chelsea Home Jersey", "/images/products/football/chelsea-home-front.webp"],
     [
       "Manchester United Red Jersey - Black Shoulder Stripes",
-      "/images/products/football/manchester-united-home22.jpg",
+      "/images/products/football/manchester-united-home11.jpg",
     ],
   ])("uses the API image on the card and gallery for %s", (name, image) => {
     render(
@@ -71,7 +71,7 @@ describe("product photographs", () => {
   });
 
   it("switches gallery photographs and resets when the product changes", () => {
-    const front = "/images/products/football/chelsea-home.webp";
+    const front = "/images/products/football/chelsea-home-front.webp";
     const back = "/images/products/football/chelsea-home-back.webp";
     const { rerender } = render(
       <ProductGallery name={product.name} image={front} gallery={[front, back]} />
@@ -81,11 +81,11 @@ describe("product photographs", () => {
     rerender(
       <ProductGallery
         name="Manchester United"
-        image="/images/products/football/manchester-united-home22.jpg"
+        image="/images/products/football/manchester-united-home11.jpg"
       />
     );
     expect(screen.getByRole("img")).toHaveAttribute(
-      "src", "/images/products/football/manchester-united-home22.jpg"
+      "src", "/images/products/football/manchester-united-home11.jpg"
     );
   });
 });
