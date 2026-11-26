@@ -20,9 +20,10 @@ Products, Inventory, Orders, Customers and Reports. Product and stock changes
 persist through authenticated backend operations and refresh the current tab's
 storefront catalog.
 
-Primary image previews report missing/broken paths. This branch does not expose
-gallery editing, shipping-address management, product archiving, refunds or role
-editing. Availability can stop sales without deleting product history.
+The product editor manages each product's photographs: add by path, reorder, choose
+the primary image and remove, with a per-image preview that reports missing files.
+This branch does not expose shipping-address management, product archiving, refunds
+or role editing. Availability can stop sales without deleting product history.
 
 See the [store management guide](../ultimateKits-API/docs/admin-management.md)
 for secure local provisioning, exact metric definitions, API contracts, migration

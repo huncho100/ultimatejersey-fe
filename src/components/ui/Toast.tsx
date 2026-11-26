@@ -228,11 +228,12 @@ export function ToastProvider({
  * Viewport
  * ===========================================
  *
- * Full width above the fold of a phone, a fixed
- * column on larger screens. It sits above the
- * sticky header, and does not take pointer events
- * itself, so the page underneath stays usable while
- * a toast is on screen.
+ * Full width under the header on a phone, a fixed
+ * column at the top right on larger screens. It sits
+ * clear of the sticky header (80px tall, so top-24),
+ * above the rest of the page, and does not take
+ * pointer events itself, so the page underneath stays
+ * usable while a toast is on screen.
  */
 
 interface ToastViewportProps {
@@ -253,14 +254,13 @@ function ToastViewport({
         pointer-events-none
         fixed
         inset-x-0
-        bottom-0
+        top-24
         z-[60]
         flex
         flex-col
         gap-3
         p-4
         sm:inset-x-auto
-        sm:bottom-6
         sm:right-6
         sm:w-96
         sm:p-0

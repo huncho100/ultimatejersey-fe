@@ -30,3 +30,30 @@ export interface Order {
   updated_at: string;
   items: OrderItem[];
 }
+
+/**
+ * GET /orders/{id}/tracking
+ */
+export interface OrderTrackingEvent {
+  status: string;
+  occurred_at: string;
+}
+
+export interface OrderTrackingItem {
+  product_id: number;
+  product_name: string | null;
+  quantity: number;
+  unit_price: string;
+  subtotal: string;
+}
+
+export interface OrderTracking {
+  id: number;
+  status: string;
+  total_amount: string;
+  created_at: string;
+  updated_at: string;
+  can_pay: boolean;
+  events: OrderTrackingEvent[];
+  items: OrderTrackingItem[];
+}

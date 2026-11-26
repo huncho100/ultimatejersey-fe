@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   handleImageError,
   PLACEHOLDER_IMAGE,
 } from "../../utils/catalog";
+
+// A stable default, so an omitted gallery does not look
+// like a new value on every render.
+const NO_GALLERY: string[] = [];
 
 interface ProductGalleryProps {
   // Nullable on the API, so the placeholder stands
@@ -16,19 +20,28 @@ interface ProductGalleryProps {
 
 export default function ProductGallery({
   image,
-  gallery = [],
+  gallery = NO_GALLERY,
   name,
 }: ProductGalleryProps) {
-  const images =
-    gallery.length > 0
-      ? gallery
+  // Blank and repeated entries are dropped so every
+  // thumbnail is a real, distinct photograph. With
+  // nothing left, the product's primary image stands
+  // in, and failing that the placeholder.
+  const images = useMemo(() => {
+    const photographs = [
+      ...new Set(gallery.filter(Boolean)),
+    ];
+
+    return photographs.length > 0
+      ? photographs
       : [image || PLACEHOLDER_IMAGE];
+  }, [image, gallery]);
 
   const [selectedImage, setSelectedImage] = useState(images[0]);
 
   useEffect(() => {
     setSelectedImage(images[0]);
-  }, [image, gallery]);
+  }, [images]);
 
   return (
     <div className="space-y-6">

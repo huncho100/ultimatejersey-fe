@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
@@ -99,6 +99,13 @@ export default function CatalogPage({
   } = useCatalogFilters(products, defaultSort);
 
   /**
+   * Retracted until asked for, on every screen size,
+   * so the products get the page. Retracting gives the
+   * panel's column back to the grid.
+   */
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  /**
    * Offering a search box and a filter panel for a
    * collection that holds nothing is just something
    * else for the customer to try before concluding
@@ -136,7 +143,13 @@ export default function CatalogPage({
               />
             </div>
 
-            <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr]">
+            <div
+              className={`mt-10 grid gap-10 ${
+                filtersOpen
+                  ? "lg:grid-cols-[280px_1fr]"
+                  : ""
+              }`}
+            >
 
               <CatalogFilters
                 facets={facets}
@@ -146,6 +159,8 @@ export default function CatalogPage({
                 setInStockOnly={setInStockOnly}
                 onReset={reset}
                 activeCount={activeFilters.length}
+                open={filtersOpen}
+                onOpenChange={setFiltersOpen}
               />
 
               <div>

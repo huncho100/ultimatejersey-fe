@@ -76,19 +76,49 @@ export async function apiRequest<T>(
   return response.json() as Promise<T>;
 }
 
-export function authenticatedRequest<T>(
+/**
+ * Raised on window when the server rejects the stored
+ * session, so the app can sign the customer out instead of
+ * carrying on as if they were still signed in.
+ */
+export const SESSION_EXPIRED_EVENT =
+  "ultimatekits:session-expired";
+
+export async function authenticatedRequest<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
   const token = localStorage.getItem("token");
 
-  return apiRequest<T>(endpoint, {
-    ...options,
-    headers: {
-      ...(token
-        ? { Authorization: `Bearer ${token}` }
-        : {}),
-      ...(options?.headers || {}),
-    },
-  });
+  try {
+    return await apiRequest<T>(endpoint, {
+      ...options,
+      headers: {
+        ...(token
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
+        ...(options?.headers || {}),
+      },
+    });
+  } catch (error) {
+    // The token is expired, was revoked by a password
+    // change, or belongs to an account that no longer
+    // exists. Only forget it if it is still the one in
+    // use, so a newer sign-in is not thrown away by a
+    // late answer to an older request.
+    if (
+      token &&
+      error instanceof ApiRequestError &&
+      error.status === 401 &&
+      localStorage.getItem("token") === token
+    ) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
+
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
+
+    throw error;
+  }
 }

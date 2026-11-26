@@ -22,45 +22,22 @@ import {
 
 import type { Order } from "../types/order";
 
+import {
+  canPayForStatus,
+  STATUS_LABELS,
+  STATUS_STYLES,
+} from "../utils/orderStatus";
+
 /**
  * ===========================================
  * Orders
  * ===========================================
  *
  * The customer's own order history, read from
- * GET /orders.
- *
- * The account page has linked to /orders in two
- * places since it was written, and no such route
- * existed, so both links rendered an empty page.
- * The endpoint and the service call were already
- * there; only this was missing.
+ * GET /orders. Each order links to its tracking page, and
+ * to payment while it is still unpaid.
  */
 
-/**
- * The backend's order status vocabulary, in the
- * customer's words. Anything unrecognised is shown
- * as it arrived rather than guessed at.
- */
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Awaiting payment",
-  paid: "Paid",
-  payment_failed: "Payment failed",
-  processing: "Processing",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-50 text-amber-700",
-  paid: "bg-green-50 text-green-700",
-  payment_failed: "bg-red-50 text-red-700",
-  processing: "bg-blue-50 text-blue-700",
-  shipped: "bg-blue-50 text-blue-700",
-  delivered: "bg-green-50 text-green-700",
-  cancelled: "bg-slate-100 text-slate-600",
-};
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -343,6 +320,28 @@ export default function Orders() {
                       )
                     )}
                   </span>
+
+                </div>
+
+                <div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+
+                  {canPayForStatus(order.status) && (
+                    <Link
+                      to={`/orders/${order.id}/pay`}
+                      aria-label={`Pay for order ${order.id}`}
+                    >
+                      <Button size="sm">Pay now</Button>
+                    </Link>
+                  )}
+
+                  <Link
+                    to={`/orders/${order.id}`}
+                    aria-label={`Track order ${order.id}`}
+                  >
+                    <Button size="sm" variant="outline">
+                      Track order
+                    </Button>
+                  </Link>
 
                 </div>
 

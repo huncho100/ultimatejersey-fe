@@ -8,12 +8,30 @@ import { useWishlist } from "../context/WishlistContext";
 import { useProductActions } from "../hooks/useProductActions";
 
 export default function Wishlist() {
-  const { wishlistItems } = useWishlist();
+  const { wishlistItems, hydrated, error } =
+    useWishlist();
 
   const {
     moveProductToCart,
     toggleProductInWishlist,
   } = useProductActions();
+
+  // Not yet known whether the saved list is empty.
+  if (!hydrated) {
+    return (
+      <section className="min-h-screen bg-slate-50 py-12">
+        <Container>
+
+          <SectionTitle
+            title="My Wishlist"
+            subtitle="Loading your wishlist..."
+            align="left"
+          />
+
+        </Container>
+      </section>
+    );
+  }
 
   if (wishlistItems.length === 0) {
     return (
@@ -27,6 +45,15 @@ export default function Wishlist() {
           />
 
           <div className="mt-10">
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
             <EmptyWishlist />
           </div>
 
@@ -46,6 +73,15 @@ export default function Wishlist() {
         />
 
         <div className="mt-8 space-y-4">
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            >
+              {error}
+            </div>
+          )}
 
           {wishlistItems.map((item) => (
 

@@ -50,6 +50,15 @@ interface CatalogFiltersProps {
 
   /** Drives the badge and the reset button. */
   activeCount: number;
+
+  /**
+   * Whether the controls are showing. Owned by the page,
+   * because the page gives the products the room the
+   * panel gives up when it is retracted.
+   */
+  open: boolean;
+
+  onOpenChange: (open: boolean) => void;
 }
 
 export default function CatalogFilters({
@@ -60,14 +69,9 @@ export default function CatalogFilters({
   setInStockOnly,
   onReset,
   activeCount,
+  open,
+  onOpenChange,
 }: CatalogFiltersProps) {
-
-  /**
-   * On a phone the panel would push the products an
-   * entire screen down, so it starts collapsed there
-   * and is always open from `lg` up.
-   */
-  const [open, setOpen] = useState(false);
 
   const priceRange =
     facets.maxPrice > facets.minPrice;
@@ -96,7 +100,11 @@ export default function CatalogFilters({
   }
 
   return (
-    <aside className="h-fit lg:sticky lg:top-24">
+    <aside
+      className={`h-fit lg:sticky lg:top-24 ${
+        open ? "" : "lg:w-fit"
+      }`}
+    >
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
@@ -116,11 +124,11 @@ export default function CatalogFilters({
 
           </h3>
 
-          {/* Mobile toggle */}
+          {/* Retract / expand */}
 
           <button
             type="button"
-            onClick={() => setOpen(!open)}
+            onClick={() => onOpenChange(!open)}
             aria-expanded={open}
             aria-controls="catalog-filter-panel"
             className="
@@ -138,7 +146,6 @@ export default function CatalogFilters({
               transition
               hover:border-blue-500
               hover:text-blue-600
-              lg:hidden
             "
           >
             <SlidersHorizontal size={16} />
@@ -151,7 +158,7 @@ export default function CatalogFilters({
 
         <div
           id="catalog-filter-panel"
-          className={`${open ? "block" : "hidden"} lg:block`}
+          hidden={!open}
         >
 
           <FacetSection

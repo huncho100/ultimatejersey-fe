@@ -5,6 +5,7 @@ import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import { paymentService } from "../services/paymentService";
 import { useCart } from "../context/CartContext";
+import { orderIdForReference } from "../utils/pendingPayment";
 
 type VerificationState = "loading" | "success" | "failed";
 
@@ -20,6 +21,10 @@ export default function PaymentCallback() {
   );
 
   const { refreshCart } = useCart();
+
+  // Which order this payment was for, if this tab started
+  // it. Only used for the links below.
+  const orderId = orderIdForReference(reference);
 
   useEffect(() => {
     if (!reference) {
@@ -68,9 +73,35 @@ export default function PaymentCallback() {
           </h1>
           <p className="mt-4 text-slate-600">{message}</p>
           {state !== "loading" && (
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {state === "failed" && orderId !== null && (
+                <Link to={`/orders/${orderId}/pay`}>
+                  <Button>Try Payment Again</Button>
+                </Link>
+              )}
+
+              <Link
+                to={
+                  orderId !== null
+                    ? `/orders/${orderId}`
+                    : "/orders"
+                }
+              >
+                <Button
+                  variant={
+                    state === "success" ? "primary" : "outline"
+                  }
+                >
+                  {orderId !== null
+                    ? "Track Your Order"
+                    : "View My Orders"}
+                </Button>
+              </Link>
+
               <Link to="/products">
-                <Button>Continue Shopping</Button>
+                <Button variant="outline">
+                  Continue Shopping
+                </Button>
               </Link>
             </div>
           )}

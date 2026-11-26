@@ -5,6 +5,7 @@ import { useWishlist } from "../context/WishlistContext";
 import { useToast } from "../components/ui/Toast";
 
 import type { Product } from "../types/product";
+import type { CartItem } from "../types/cart";
 
 /**
  * ===========================================
@@ -42,10 +43,13 @@ function wishlistKey(product: Product): string {
 }
 
 export function useProductActions() {
-  const { addToCart } = useCart();
+  const { addToCart, removeFromCart } = useCart();
 
-  const { toggleWishlist, removeFromWishlist } =
-    useWishlist();
+  const {
+    toggleWishlist,
+    removeFromWishlist,
+    saveToWishlist,
+  } = useWishlist();
 
   const toast = useToast();
 
@@ -145,9 +149,50 @@ export function useProductActions() {
     [addProductToCart, removeFromWishlist]
   );
 
+  /**
+   * ------------------------------------------
+   * Move To Wishlist
+   * ------------------------------------------
+   *
+   * The mirror of moveProductToCart, and held to the
+   * same rule: the cart line is given up only once
+   * the product is actually saved. Removing it first
+   * would lose the product whenever the save is
+   * refused.
+   */
+
+  const moveCartItemToWishlist = useCallback(
+    async (item: CartItem): Promise<boolean> => {
+      const { quantity: _line, ...product } = item;
+
+      const outcome = await saveToWishlist(product);
+
+      if (outcome.status === "failed") {
+        toast.error(outcome.message, {
+          key: wishlistKey(product),
+        });
+
+        return false;
+      }
+
+      removeFromCart(item.id);
+
+      toast.success(
+        outcome.status === "added"
+          ? `${product.name} moved to your wishlist.`
+          : `${product.name} is already in your wishlist, so it was only removed from your cart.`,
+        { key: wishlistKey(product) }
+      );
+
+      return true;
+    },
+    [saveToWishlist, removeFromCart, toast]
+  );
+
   return {
     addProductToCart,
     toggleProductInWishlist,
     moveProductToCart,
+    moveCartItemToWishlist,
   };
 }

@@ -1,4 +1,5 @@
 import {
+  Heart,
   Minus,
   Plus,
   Trash2,
@@ -22,6 +23,12 @@ interface CartItemProps {
   onDecrease: () => void;
 
   onRemove: () => void;
+
+  /** Offered only where a wishlist is available. */
+  onMoveToWishlist?: () => void;
+
+  /** Disables the move while it is in progress. */
+  moving?: boolean;
 }
 
 export default function CartItem({
@@ -29,6 +36,8 @@ export default function CartItem({
   onIncrease,
   onDecrease,
   onRemove,
+  onMoveToWishlist,
+  moving = false,
 }: CartItemProps) {
   return (
     <div
@@ -156,23 +165,50 @@ export default function CartItem({
               )}
             </p>
 
-            <button
-              onClick={onRemove}
-              className="
-                mt-2
-                inline-flex
-                items-center
-                gap-2
-                text-sm
-                font-medium
-                text-red-500
-                transition-colors
-                hover:text-red-700
-              "
-            >
-              <Trash2 size={16} />
-              Remove
-            </button>
+            <div className="mt-2 flex flex-wrap items-center gap-4 md:justify-end">
+
+              {onMoveToWishlist && (
+                <button
+                  type="button"
+                  onClick={onMoveToWishlist}
+                  disabled={moving}
+                  aria-label={`Move ${item.name} to wishlist`}
+                  className="
+                    inline-flex
+                    items-center
+                    gap-2
+                    text-sm
+                    font-medium
+                    text-blue-600
+                    transition-colors
+                    hover:text-blue-800
+                    disabled:cursor-not-allowed
+                    disabled:text-slate-400
+                  "
+                >
+                  <Heart size={16} />
+                  Move to wishlist
+                </button>
+              )}
+
+              <button
+                onClick={onRemove}
+                className="
+                  inline-flex
+                  items-center
+                  gap-2
+                  text-sm
+                  font-medium
+                  text-red-500
+                  transition-colors
+                  hover:text-red-700
+                "
+              >
+                <Trash2 size={16} />
+                Remove
+              </button>
+
+            </div>
 
           </div>
 

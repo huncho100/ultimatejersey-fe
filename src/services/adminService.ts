@@ -67,7 +67,7 @@ export interface AdminOverview {
 
 export type ProductWrite = Pick<ApiProduct,
   "name" | "sport" | "category" | "team" | "league" | "brand" | "description" |
-  "price" | "old_price" | "rating" | "image" | "is_featured" | "is_new" | "is_best_seller"
+  "price" | "old_price" | "rating" | "image" | "gallery" | "is_featured" | "is_new" | "is_best_seller"
 >;
 
 export const adminService = {

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import Container from "../components/ui/Container";
 import SectionTitle from "../components/ui/SectionTitle";
 
@@ -6,6 +8,7 @@ import CartItem from "../components/cart/CartItem";
 import CartSummary from "../components/cart/CartSummary";
 
 import { useCart } from "../context/CartContext";
+import { useProductActions } from "../hooks/useProductActions";
 
 export default function Cart() {
   const {
@@ -16,6 +19,27 @@ export default function Cart() {
     hydrated,
     error,
   } = useCart();
+
+  const { moveCartItemToWishlist } =
+    useProductActions();
+
+  const [movingId, setMovingId] = useState<
+    number | null
+  >(null);
+
+  async function handleMoveToWishlist(
+    item: (typeof cartItems)[number]
+  ) {
+    if (movingId !== null) return;
+
+    setMovingId(item.id);
+
+    try {
+      await moveCartItemToWishlist(item);
+    } finally {
+      setMovingId(null);
+    }
+  }
 
   /**
    * The stored cart has not been restored yet, so
@@ -113,6 +137,10 @@ export default function Cart() {
                 onRemove={() =>
                   removeFromCart(item.id)
                 }
+                onMoveToWishlist={() =>
+                  void handleMoveToWishlist(item)
+                }
+                moving={movingId !== null}
               />
 
             ))}

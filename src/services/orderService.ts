@@ -1,6 +1,6 @@
 import { authenticatedRequest } from "./api";
 
-import type { Order } from "../types/order";
+import type { Order, OrderTracking } from "../types/order";
 
 /**
  * ===========================================
@@ -57,5 +57,16 @@ export const orderService = {
     return request<Order>(`/${orderId}`, {
       method: "GET",
     });
+  },
+
+  /**
+   * Where an order has got to: status, the steps it has
+   * been through, and whether payment can still be made.
+   */
+  getTracking(orderId: number) {
+    return request<OrderTracking>(
+      `/${orderId}/tracking`,
+      { method: "GET" }
+    );
   },
 };

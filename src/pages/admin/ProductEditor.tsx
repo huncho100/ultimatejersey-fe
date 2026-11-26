@@ -3,22 +3,29 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProducts } from "../../context/ProductsContext";
 import { useAdminData } from "../../hooks/useAdminData";
 import { adminService, type ProductWrite } from "../../services/adminService";
-import { AdminHeading, AdminState, ImagePreview, inputClass, panelClass } from "../../components/admin/AdminShared";
+import { AdminHeading, AdminState, inputClass, panelClass } from "../../components/admin/AdminShared";
+import GalleryEditor from "../../components/admin/GalleryEditor";
 import Button from "../../components/ui/Button";
 import { useToast } from "../../components/ui/Toast";
 
 const emptyProduct: ProductWrite = {
   name: "", sport: "", category: "", team: null, league: null, brand: null,
-  description: null, price: "", old_price: null, rating: 0, image: null,
+  description: null, price: "", old_price: null, rating: 0, image: null, gallery: [],
   is_featured: false, is_new: false, is_best_seller: false,
 };
+
+// A product saved before galleries existed has only its primary image.
+function initialGallery(initial: ProductWrite): string[] {
+  if (initial.gallery?.length) return [...initial.gallery];
+  return initial.image ? [initial.image] : [];
+}
 
 function ProductForm({ initial, id }: { initial: ProductWrite; id?: number }) {
   const [form, setForm] = useState<ProductWrite>({
     name: initial.name, sport: initial.sport, category: initial.category,
     team: initial.team, league: initial.league, brand: initial.brand,
     description: initial.description, price: initial.price, old_price: initial.old_price,
-    rating: initial.rating, image: initial.image,
+    rating: initial.rating, image: initial.image, gallery: initialGallery(initial),
     is_featured: initial.is_featured, is_new: initial.is_new,
     is_best_seller: initial.is_best_seller,
   });
@@ -35,7 +42,8 @@ function ProductForm({ initial, id }: { initial: ProductWrite; id?: number }) {
     setBusy(true);
     setError("");
     try {
-      const saved = await adminService.saveProduct(form, id);
+      // The first gallery image is the primary image.
+      const saved = await adminService.saveProduct({ ...form, image: form.gallery[0] ?? null }, id);
       catalog.reload();
       toast.success("Product saved to the server.");
       navigate(`/admin/products/${saved.id}`, { replace: true });
@@ -75,12 +83,7 @@ function ProductForm({ initial, id }: { initial: ProductWrite; id?: number }) {
         </label>
       </div>
       <p className="text-sm text-slate-600">Selling price is the amount charged. The previous price is optional display metadata, not a separate discount calculation.</p>
-      <label className="block font-semibold">Primary image URL
-        <input className={`${inputClass} mt-1`} maxLength={500} placeholder="/images/products/football/example.webp" value={form.image ?? ""}
-          onChange={e => change("image", e.target.value || null)} />
-      </label>
-      <ImagePreview path={form.image} />
-      <p className="text-sm text-slate-600">Use a root-relative photograph under /images/. Files must be deployed in the frontend public directory. A preview failure identifies a missing file; the backend validates the URL format, not file availability on the frontend host. Gallery editing is unavailable in this branch.</p>
+      <GalleryEditor value={form.gallery} onChange={gallery => change("gallery", gallery)} />
       <div className="flex flex-wrap gap-5">
         {([["is_featured", "Featured"], ["is_new", "New"], ["is_best_seller", "Best seller"]] as const).map(([key, label]) =>
           <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={form[key]} onChange={e => change(key, e.target.checked)} />{label}</label>)}

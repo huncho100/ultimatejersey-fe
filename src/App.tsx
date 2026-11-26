@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layouts/MainLayout";
 import AuthPagesLayout from "./components/layouts/AuthPagesLayout";
+import ScrollToTop from "./components/layouts/ScrollToTop";
 
 // Store Pages
 import Home from "./pages/Home";
@@ -17,6 +18,8 @@ import Checkout from "./pages/Checkout";
 import Wishlist from "./pages/Wishlist";
 import Account from "./pages/Account";
 import Orders from "./pages/Orders";
+import OrderTracking from "./pages/OrderTracking";
+import OrderPayment from "./pages/OrderPayment";
 
 // Informational Pages
 import Help from "./pages/Help";
@@ -29,6 +32,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import VerifyEmail from "./pages/VerifyEmail";
 import PaymentCallback from "./pages/PaymentCallback";
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -41,6 +45,7 @@ import AdminCustomers from "./pages/admin/Customers";
 export default function App() {
   return (
     <Router>
+      <ScrollToTop />
       <Routes>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
@@ -123,6 +128,16 @@ export default function App() {
           />
 
           <Route
+            path="/orders/:id"
+            element={<OrderTracking />}
+          />
+
+          <Route
+            path="/orders/:id/pay"
+            element={<OrderPayment />}
+          />
+
+          <Route
             path="/payment/callback"
             element={<PaymentCallback />}
           />
@@ -181,6 +196,11 @@ export default function App() {
           <Route
             path="/reset-password"
             element={<ResetPassword />}
+          />
+
+          <Route
+            path="/verify-email"
+            element={<VerifyEmail />}
           />
 
         </Route>

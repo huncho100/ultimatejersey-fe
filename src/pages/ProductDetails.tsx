@@ -13,6 +13,7 @@ import { useProducts } from "../context/ProductsContext";
 import { productService } from "../services/productServices";
 import { ApiRequestError } from "../services/api";
 import { productHeading } from "../utils/catalog";
+import { rankRelatedProducts } from "../utils/relatedProducts";
 
 import type { Product } from "../types/product";
 
@@ -97,18 +98,10 @@ export default function ProductDetails() {
     );
   }
 
-  const relatedProducts = products
-    .filter((item) => {
-      if (item.id === product.id) return false;
-
-      return (
-        (!!item.team && item.team === product.team) ||
-        (!!item.league &&
-          item.league === product.league) ||
-        item.category === product.category
-      );
-    })
-    .slice(0, 4);
+  const relatedProducts = rankRelatedProducts(
+    product,
+    products
+  );
 
   return (
     <section className="bg-slate-50 py-8">

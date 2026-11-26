@@ -75,6 +75,7 @@ beforeEach(() => {
     user: { id: 1, firstName: "Store", lastName: "Owner", email: "owner@example.com", role: "admin" },
     isAuthenticated: true, loading: false, logout: vi.fn(),
     login: vi.fn(), register: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(),
+    refreshUser: vi.fn(), acceptSession: vi.fn(),
   });
   vi.mocked(useProducts).mockReturnValue({
     products: [toProduct(product)], loading: false, error: null, reload: reloadCatalog,

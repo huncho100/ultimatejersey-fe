@@ -4,7 +4,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import Container from "../components/ui/Container";
 import SectionTitle from "../components/ui/SectionTitle";
@@ -18,7 +18,7 @@ import {
   cartService,
   type ApiCart,
 } from "../services/cartService";
-import { paymentService } from "../services/paymentService";
+
 
 import {
   handleImageError,
@@ -50,7 +50,14 @@ interface SummaryLine {
 export default function Checkout() {
   const { cartItems, hydrated } = useCart();
 
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+
+  // An unconfirmed address cannot place an order. The banner
+  // above every page explains and offers a new link; this
+  // stops the dead end at the button.
+  const needsVerification = user?.emailVerified === false;
+
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -163,7 +170,7 @@ export default function Checkout() {
    */
 
   async function handlePlaceOrder() {
-    if (loading) {
+    if (loading || needsVerification) {
       return;
     }
 
@@ -174,23 +181,19 @@ export default function Checkout() {
       await confirmCart();
 
       // The backend prices the order from the
-      // products table and Paystack is initialised
-      // from the order it created. Nothing the
-      // browser worked out is sent as the amount.
+      // products table. Payment happens on its own page,
+      // which initialises Paystack from the order the
+      // backend created; nothing the browser worked out
+      // is sent as the amount.
       const order =
         await orderService.createOrder();
-
-      const payment =
-        await paymentService.initialize(order.id);
 
       // The cart is deliberately left alone. The
       // backend empties it when the payment actually
       // settles, so a customer whose card is
       // declined comes back to a cart they can
       // retry with rather than an empty one.
-      window.location.assign(
-        payment.authorization_url
-      );
+      navigate(`/orders/${order.id}/pay`);
 
     } catch (err) {
       const message =
@@ -482,13 +485,34 @@ export default function Checkout() {
               </div>
             )}
 
+            {needsVerification && (
+              <div
+                role="alert"
+                className="
+                  mt-6
+                  rounded-xl
+                  border
+                  border-amber-200
+                  bg-amber-50
+                  p-4
+                  text-sm
+                  text-amber-900
+                "
+              >
+                Verify your email address to place this
+                order. We sent a link to {user?.email}; use
+                "Resend email" at the top of the page if you
+                cannot find it.
+              </div>
+            )}
+
             <div className="mt-8">
 
               <Button
                 fullWidth
                 size="lg"
                 onClick={handlePlaceOrder}
-                disabled={loading}
+                disabled={loading || needsVerification}
               >
                 {loading
                   ? "Creating Order..."
@@ -499,7 +523,7 @@ export default function Checkout() {
 
             <p className="mt-5 text-center text-sm text-slate-500">
               {summary.confirmed
-                ? "Confirmed with our store. Payment is taken in Naira."
+                ? "Confirmed with our store. You will review and pay on the next step, in Naira."
                 : "Amounts are confirmed by our store before payment."}
             </p>
 
